@@ -17,6 +17,7 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
+          CHAT_ID: ${{ secrets.CHAT_ID }}
         run: python mail_to_telegram.py
       - name: Save state
         run: |
