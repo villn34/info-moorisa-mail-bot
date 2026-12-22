@@ -24,7 +24,7 @@ STATE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "state.jso
 REFRESH_BUTTON = {
     "inline_keyboard": [[{
         "text": "🔄 رفرش ایمیل",
-        "url": "https://github.com/villn34/info-moorisa-mail-bot/actions/workflows/mail.yml",
+        "callback_data": "refresh",
     }]]
 }
 
