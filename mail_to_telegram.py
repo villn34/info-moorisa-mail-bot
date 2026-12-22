@@ -41,8 +41,13 @@ def tg(method, payload):
 
 
 def owner_chat_id():
-    """Latest private chat that talked to the bot (the owner pressed /start)."""
-    data = tg("getUpdates", {"limit": 100})
+    """Owner chat id from CHAT_ID secret; getUpdates conflicts with webhook."""
+    if os.environ.get("CHAT_ID"):
+        return int(os.environ["CHAT_ID"])
+    try:
+        data = tg("getUpdates", {"limit": 100})
+    except Exception:
+        return None
     chat_id = None
     for upd in data.get("result", []):
         msg = upd.get("message") or {}
