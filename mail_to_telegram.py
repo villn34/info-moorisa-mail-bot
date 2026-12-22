@@ -21,6 +21,14 @@ MAIL_USER = "info@moorisa.cv"
 STATE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "state.json")
 
 
+REFRESH_BUTTON = {
+    "inline_keyboard": [[{
+        "text": "🔄 رفرش ایمیل",
+        "url": "https://github.com/villn34/info-moorisa-mail-bot/actions/workflows/mail.yml",
+    }]]
+}
+
+
 def tg(method, payload):
     token = os.environ["TELEGRAM_BOT_TOKEN"]
     req = urllib.request.Request(
@@ -86,7 +94,7 @@ def main():
         print("No private chat yet: owner must open the bot and press /start")
         return 0
 
-    state = {"last_uid": 0}
+    state = {"last_uid": -1}
     if os.path.exists(STATE_FILE):
         with open(STATE_FILE) as f:
             state = json.load(f)
@@ -97,11 +105,11 @@ def main():
     _, data = box.uid("search", None, "ALL")
     uids = [int(u) for u in data[0].split()] if data and data[0] else []
 
-    if state["last_uid"] == 0:
+    if state["last_uid"] < 0:
         # First run: don't dump old mail, just mark current position.
         state["last_uid"] = max(uids) if uids else 0
-        tg("sendMessage", {"chat_id": chat_id,
-                           "text": "✅ بات ایمیل وصل شد.\nاز این به بعد هر ایمیل جدیدی به info@moorisa.cv بیاد، همین‌جا برات می‌فرستم."})
+        tg("sendMessage", {"chat_id": chat_id, "reply_markup": REFRESH_BUTTON,
+                           "text": "✅ بات ایمیل وصل شد.\nاز این به بعد هر ایمیل جدیدی به info@moorisa.cv بیاد، همین‌جا برات می‌فرستم.\nبرای چک فوری، دکمهٔ رفرش رو بزن."})
         print("Initialized at UID", state["last_uid"])
     else:
         for uid in sorted(u for u in uids if u > state["last_uid"]):
@@ -112,7 +120,8 @@ def main():
             subject = decode(msg.get("Subject", "")) or "(بدون موضوع)"
             text = body_text(msg)
             out = f"📩 ایمیل جدید\nاز: {sender_name} <{sender_addr}>\nموضوع: {subject}\n\n{text}"
-            tg("sendMessage", {"chat_id": chat_id, "text": out[:4096]})
+            tg("sendMessage", {"chat_id": chat_id, "text": out[:4096],
+                               "reply_markup": REFRESH_BUTTON})
             state["last_uid"] = uid
             print("Forwarded UID", uid)
 
